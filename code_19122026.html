@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Lengkap Saya</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <div class="container">
+            <h1>🌐 Website Lengkap Saya</h1>
+            <p>Belajar HTML & CSS dari Dasar sampai Lengkap</p>
+        </div>
+    </header>
+
+    <nav>
+        <a href="#beranda">Beranda</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#layanan">Layanan</a>
+        <a href="#galeri">Galeri</a>
+        <a href="#kontak">Kontak</a>
+    </nav>
+
+    <main class="container">
+        <section id="beranda">
+            <h2>🏠 Selamat Datang</h2>
+            <p>Halo! <strong>Selamat datang</strong> di website pertama saya. Di sini saya belajar membuat halaman web dari nol.</p>
+            <p>Semangat belajar ya! <em>Setiap ahli, dulunya juga pemula</em>. Jangan pernah berhenti belajar. <mark>Masa depan ada di tangan kita</mark>.</p>
+            <button id="tombolSapa">Klik aku!</button>
+            <p id="pesan"></p>
+        </section>
+        <hr>
+
+        <section id="tentang">
+            <h2>👤 Tentang Website Ini</h2>
+            <p>Website ini dibuat sebagai sarana belajar pemrograman web dasar.</p>
+            <h3>Tujuan Belajar:</h3>
+            <ul>
+                <li>Memahami struktur HTML</li>
+                <li>Mengatur tampilan dengan CSS</li>
+                <li>Membuat tampilan responsif</li>
+                <li>Menambahkan interaksi dengan JavaScript</li>
+            </ul>
+        </section>
+        <hr>
+
+        <section id="layanan">
+            <h2>🛠️ Layanan</h2>
+            <table>
+                <tr>
+                    <th>No</th><th>Keahlian</th><th>Status</th>
+                </tr>
+                <tr>
+                    <td>1</td><td>Struktur HTML Dasar</td><td>✅ Sudah dipelajari</td>
+                </tr>
+                <tr>
+                    <td>2</td><td>Format Teks & Paragraf</td><td>✅ Sudah dipelajari</td>
+                </tr>
+                <tr>
+                    <td>3</td><td>Daftar & Tabel</td><td>✅ Sudah ditambahkan</td>
+                </tr>
+                <tr>
+                    <td>4</td><td>CSS Tampilan</td><td>✅ Sudah ditambahkan</td>
+                </tr>
+                <tr>
+                    <td>5</td><td>Halaman Responsif</td><td>⏳ Akan datang</td>
+                </tr>
+            </table>
+        </section>
+        <hr>
+
+        <section id="galeri">
+            <h2>🖼️ Galeri</h2>
+            <img src="https://via.placeholder.com/800x300/3498db/ffffff?text=Foto+Belajar+Web" alt="Foto Belajar Web">
+        </section>
+        <hr>
+
+        <section id="kontak">
+            <h2>📩 Hubungi Saya</h2>
+            <form>
+                <label>Nama Lengkap:</label>
+                <input type="text" id="nama" placeholder="Masukkan nama Anda...">
+                <label>Email:</label>
+                <input type="email" id="email" placeholder="contoh@email.com">
+                <label>Pesan:</label>
+                <textarea id="pesanKamu" rows="5" placeholder="Tulis pesan Anda di sini..."></textarea>
+                <button type="button" id="kirimPesan">Kirim Pesan</button>
+            </form>
+            <p id="statusPesan"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Website Lengkap Saya — Dibuat dengan ❤️ bersama Dola</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
