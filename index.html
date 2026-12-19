@@ -189,18 +189,14 @@
 
         <section id="kontak">
             <h2>📩 Hubungi Saya</h2>
-            <form id="formKontak">
+            <form onsubmit="kirimPesan(); return false;">
                 <label for="nama">Nama Lengkap:</label>
                 <input type="text" id="nama" name="nama" autocomplete="name" placeholder="Masukkan nama Anda..." required>
                 <label for="email">Email:</label>
                 <input type="email" id="email" name="email" autocomplete="email" placeholder="contoh@email.com" required>
                 <label for="pesanKamu">Pesan:</label>
                 <textarea id="pesanKamu" name="pesan" rows="5" placeholder="Tulis pesan Anda di sini..." required></textarea>
-                <button type="submit" id="kirimPesan">Kirim Pesan</button>
-                <button
-                    type="button"
-                    onclick="window.open('https://wa.me/628973218005?text=Halo! Saya ingin bertanya')"
-                >Kirim via WhatsApp</button>
+                <button type="submit">Kirim Pesan</button>
             </form>
             <p id="statusPesan"></p>
         </section>
@@ -211,5 +207,18 @@
     </footer>
 
     <script src="script.js" defer></script>
+    <script>
+        function kirimPesan() {
+            const nama = document.getElementById('nama').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const pesan = document.getElementById('pesanKamu').value.trim();
+            const teks = `Halo! Saya ${nama} (${email}). ${pesan}`;
+            const url = `https://wa.me/628973218005?text=${encodeURIComponent(teks)}`;
+
+            window.open(url, '_blank', 'noopener,noreferrer');
+            document.getElementById('statusPesan').textContent =
+                'Pesan WhatsApp siap dikirim. Silakan lanjutkan di WhatsApp.';
+        }
+    </script>
 </body>
 </html>
