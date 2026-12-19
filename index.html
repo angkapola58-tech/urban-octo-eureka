@@ -206,16 +206,5 @@
     </footer>
 
     <script src="script.js" defer></script>
-    <script>
-        function kirimPesan() {
-            const nama = document.getElementById('nama').value.trim();
-            const email = document.getElementById('email').value.trim();
-            const pesan = document.getElementById('pesanKamu').value.trim();
-            const teks = `Halo! Saya ${nama} (${email}). ${pesan}`;
-            const url = `https://wa.me/628973218005?text=${encodeURIComponent(teks)}`;
-
-            window.location.href = url;
-        }
-    </script>
 </body>
 </html>
