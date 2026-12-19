@@ -198,7 +198,6 @@
                 <textarea id="pesanKamu" name="pesan" rows="5" placeholder="Tulis pesan Anda di sini..." required></textarea>
                 <button type="submit">Kirim Pesan</button>
             </form>
-            <p id="statusPesan"></p>
         </section>
     </main>
 
@@ -215,9 +214,7 @@
             const teks = `Halo! Saya ${nama} (${email}). ${pesan}`;
             const url = `https://wa.me/628973218005?text=${encodeURIComponent(teks)}`;
 
-            window.open(url, '_blank', 'noopener,noreferrer');
-            document.getElementById('statusPesan').textContent =
-                'Pesan WhatsApp siap dikirim. Silakan lanjutkan di WhatsApp.';
+            window.location.href = url;
         }
     </script>
 </body>
