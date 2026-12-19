@@ -4,19 +4,29 @@
 const tombolSapa = document.getElementById('tombolSapa');
 const pesan = document.getElementById('pesan');
 
-tombolSapa.onclick = () => {
-    pesan.innerHTML = "<em>Halo, makasih sudah mengklik aku! 😊</em>";
-};
+if (tombolSapa && pesan) {
+    tombolSapa.addEventListener('click', () => {
+        pesan.textContent = 'Halo, makasih sudah mengklik aku! 😊';
+        pesan.style.color = '#2c3e50';
+    });
+}
 
 // Tombol kirim pesan
-const tombolKirim = document.getElementById('kirimPesan');
+const formKontak = document.getElementById('formKontak');
 const statusPesan = document.getElementById('statusPesan');
 
-tombolKirim.onclick = () => {
-    const nama = document.getElementById('nama').value;
-    if (nama) {
-        statusPesan.innerHTML = "<span style='color:green;'>✅ Terima kasih, " + nama + "! Pesan Anda sudah terkirim.</span>";
-    } else {
-        statusPesan.innerHTML = "<span style='color:red;'>⚠️ Silakan isi nama Anda dulu.</span>";
-    }
-};
+if (formKontak && statusPesan) {
+    formKontak.addEventListener('submit', (event) => {
+        event.preventDefault();
+
+        if (!formKontak.checkValidity()) {
+            formKontak.reportValidity();
+            return;
+        }
+
+        const nama = document.getElementById('nama').value.trim();
+        statusPesan.textContent = `Terima kasih, ${nama}! Pesan Anda sudah diterima.`;
+        statusPesan.style.color = '#24733a';
+        formKontak.reset();
+    });
+}
