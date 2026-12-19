@@ -133,14 +133,19 @@
 
         <section id="tentang">
             <h2>👤 Tentang Website Ini</h2>
-            <p>Website ini dibuat sebagai sarana belajar pemrograman web dasar.</p>
-            <h3>Tujuan Belajar:</h3>
-            <ul>
-                <li>Memahami struktur HTML</li>
-                <li>Mengatur tampilan dengan CSS</li>
-                <li>Membuat tampilan responsif</li>
-                <li>Menambahkan interaksi dengan JavaScript</li>
-            </ul>
+            <div class="profil" style="text-align: center; margin: 24px 0;">
+                <img
+                    src="https://my.dolawork.site/p/HtGXhalvAtMslsmqHDVIM6gYgvb/profil.jpg"
+                    alt="Jhonheri CS"
+                    style="max-width: 280px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"
+                    onerror="this.onerror=null;this.src='assets/profil.svg';"
+                >
+                <p style="margin-top: 12px;">
+                    <strong>Jhonheri CS</strong><br>
+                    📍 Sukomoro, Kecamatan Talang Kelapa<br>
+                    Kabupaten Banyuasin, Sumatera Selatan
+                </p>
+            </div>
         </section>
         <hr>
 
@@ -171,7 +176,14 @@
 
         <section id="galeri">
             <h2>🖼️ Galeri</h2>
-            <img src="assets/galeri-belajar.svg" alt="Ilustrasi belajar web" width="800" height="300">
+            <div style="text-align: center; margin: 16px 0;">
+                <img
+                    src="https://my.dolawork.site/p/HtGXhalvAtMslsmqHDVIM6gYgvb/profil.jpg"
+                    alt="Foto Jhonheri CS"
+                    style="max-width: 250px; border-radius: 8px;"
+                    onerror="this.onerror=null;this.src='assets/profil.svg';"
+                >
+            </div>
         </section>
         <hr>
 
@@ -185,6 +197,10 @@
                 <label for="pesanKamu">Pesan:</label>
                 <textarea id="pesanKamu" name="pesan" rows="5" placeholder="Tulis pesan Anda di sini..." required></textarea>
                 <button type="submit" id="kirimPesan">Kirim Pesan</button>
+                <button
+                    type="button"
+                    onclick="window.open('https://wa.me/628973218005?text=Halo! Saya ingin bertanya')"
+                >Kirim via WhatsApp</button>
             </form>
             <p id="statusPesan"></p>
         </section>

@@ -25,7 +25,13 @@ if (formKontak && statusPesan) {
         }
 
         const nama = document.getElementById('nama').value.trim();
-        statusPesan.textContent = `Terima kasih, ${nama}! Pesan Anda sudah diterima.`;
+        const email = document.getElementById('email').value.trim();
+        const pesanKamu = document.getElementById('pesanKamu').value.trim();
+        const teks = `Halo! Saya ${nama} (${email}). ${pesanKamu}`;
+        const whatsappUrl = `https://wa.me/628973218005?text=${encodeURIComponent(teks)}`;
+
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        statusPesan.textContent = 'Pesan WhatsApp siap dikirim. Silakan lanjutkan di WhatsApp.';
         statusPesan.style.color = '#24733a';
         formKontak.reset();
     });
