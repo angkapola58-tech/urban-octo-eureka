@@ -1,210 +1,299 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Website Lengkap Saya</title>
-    <meta name="description" content="Website lengkap saya — belajar HTML &amp; CSS dari dasar sampai lengkap. Semangat belajar!">
-    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-    <style>
-        :root {
-            --biru: #3498db;
-            --biru-tua: #2176a8;
-            --teks: #273444;
-            --kertas: #fff;
-            --latar: #f4f7fb;
-            --garis: #dce6ef;
+(() => {
+  const NASKAH_URL = "naskah-narasi.txt";
+  const MAX_CHUNK_LENGTH = 220;
+
+  const btnPlay = document.getElementById("btn-play");
+  const btnStop = document.getElementById("btn-stop");
+  const rateSelect = document.getElementById("rate-select");
+  const voiceSelect = document.getElementById("voice-select");
+  const statusEl = document.getElementById("status");
+  const progressBar = document.getElementById("progress-bar");
+  const previewEl = document.getElementById("naskah-preview");
+
+  const synth = window.speechSynthesis;
+
+  let chunks = []; // Array of { text, paragraphIndex }
+  let chunkSpans = [];
+  let voices = [];
+  let isPlaying = false;
+  let currentIndex = 0;
+  let runId = 0; // Mencegah callback lama menimpa sesi baru
+  let activeUtterance = null; // Menghindari garbage collection di beberapa browser
+
+  function setStatus(message, isError = false) {
+    statusEl.textContent = message;
+    statusEl.classList.toggle("error", isError);
+  }
+
+  function updateProgress(index, total) {
+    if (!total) {
+      progressBar.style.width = "0%";
+      return;
+    }
+    const percent = Math.min(100, Math.round((index / total) * 100));
+    progressBar.style.width = `${percent}%`;
+  }
+
+  function highlightChunk(index) {
+    chunkSpans.forEach((span, i) => {
+      span.classList.toggle("aktif", i === index);
+    });
+    if (index >= 0 && chunkSpans[index]) {
+      chunkSpans[index].scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function updateButtons() {
+    const ready = chunks.length > 0 && Boolean(synth);
+    btnPlay.disabled = !ready;
+    btnPlay.textContent = isPlaying ? "Ulangi" : "Dengarkan";
+    btnStop.disabled = !isPlaying;
+  }
+
+  // Memecah teks panjang menjadi kalimat/bagian pendek agar tidak terpotong di Chrome
+  function splitTextIntoChunks(rawText) {
+    const result = [];
+    const paragraphs = rawText
+      .split(/\r?\n\s*\r?\n|\r?\n/)
+      .map((p) => p.trim())
+      .filter(Boolean);
+
+    paragraphs.forEach((paragraph, paragraphIndex) => {
+      const sentences = paragraph.match(/[^.!?…]+(?:[.!?…]+|$)/g) || [paragraph];
+
+      sentences.forEach((sentence) => {
+        const clean = sentence.trim();
+        if (!clean) return;
+
+        if (clean.length <= MAX_CHUNK_LENGTH) {
+          result.push({ text: clean, paragraphIndex });
+          return;
         }
 
-        * {
-            box-sizing: border-box;
+        // Jika satu kalimat sangat panjang, pecah per kata
+        const words = clean.split(/\s+/);
+        let buffer = "";
+        words.forEach((word) => {
+          const candidate = buffer ? `${buffer} ${word}` : word;
+          if (candidate.length > MAX_CHUNK_LENGTH && buffer) {
+            result.push({ text: buffer, paragraphIndex });
+            buffer = word;
+          } else {
+            buffer = candidate;
+          }
+        });
+        if (buffer) {
+          result.push({ text: buffer, paragraphIndex });
         }
+      });
+    });
 
-        body {
-            margin: 0;
-            color: var(--teks);
-            background: var(--latar);
-            font-family: Arial, Helvetica, sans-serif;
-            line-height: 1.6;
-        }
+    return result;
+  }
 
-        .container {
-            width: min(1100px, calc(100% - 32px));
-            margin-inline: auto;
-        }
+  function renderPreview() {
+    previewEl.textContent = "";
+    chunkSpans = [];
 
-        header {
-            padding: 48px 16px;
-            color: #fff;
-            text-align: center;
-            background: linear-gradient(135deg, #1f78b4, #3498db);
-        }
+    let lastParagraph = -1;
+    let pEl = null;
 
-        header h1 {
-            margin: 0 0 8px;
-        }
+    chunks.forEach((chunk, index) => {
+      if (chunk.paragraphIndex !== lastParagraph) {
+        pEl = document.createElement("p");
+        previewEl.appendChild(pEl);
+        lastParagraph = chunk.paragraphIndex;
+      }
 
-        header p {
-            margin: 0;
-        }
+      const span = document.createElement("span");
+      span.className = "kalimat";
+      span.textContent = chunk.text;
+      pEl.appendChild(span);
+      pEl.appendChild(document.createTextNode(" "));
+      chunkSpans.push(span);
+    });
+  }
 
-        nav {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 12px 16px;
-            background: #20364a;
-        }
+  function populateVoices() {
+    if (!synth) return;
 
-        nav a {
-            padding: 8px 12px;
-            color: #fff;
-            text-decoration: none;
-            border-radius: 6px;
-        }
+    const allVoices = synth.getVoices();
+    if (!allVoices.length) return;
 
-        main {
-            padding: 32px 0;
-        }
+    // Prioritaskan suara Bahasa Indonesia
+    const indoVoices = allVoices.filter((v) =>
+      v.lang.toLowerCase().replace("_", "-").startsWith("id")
+    );
+    voices = indoVoices.length ? indoVoices : allVoices;
 
-        section {
-            padding: 24px;
-            background: var(--kertas);
-            border: 1px solid var(--garis);
-            border-radius: 12px;
-        }
+    voiceSelect.textContent = "";
+    voices.forEach((voice, index) => {
+      const option = document.createElement("option");
+      option.value = String(index);
+      option.textContent = `${voice.name} (${voice.lang})`;
+      voiceSelect.appendChild(option);
+    });
 
-        section h2 {
-            margin-top: 0;
-            color: var(--biru-tua);
-        }
+    // Pilih otomatis id-ID tepat jika tersedia
+    const exactIdIndex = voices.findIndex(
+      (v) => v.lang.toLowerCase().replace("_", "-") === "id-id"
+    );
+    voiceSelect.selectedIndex = exactIdIndex >= 0 ? exactIdIndex : 0;
+    voiceSelect.disabled = false;
 
-        @media (max-width: 600px) {
-            header {
-                padding: 36px 16px;
-            }
+    if (!indoVoices.length) {
+      setStatus(
+        "Suara Bahasa Indonesia (id-ID) tidak ditemukan di perangkat ini. Menggunakan suara default dengan bahasa id-ID."
+      );
+    }
+  }
 
-            nav {
-                justify-content: flex-start;
-            }
+  function getSelectedVoice() {
+    const idx = parseInt(voiceSelect.value, 10);
+    return Number.isNaN(idx) ? null : voices[idx] || null;
+  }
 
-            main {
-                padding: 20px 0;
-            }
+  function stopNarration(statusMessage = "Narasi dihentikan.") {
+    runId += 1;
+    isPlaying = false;
+    activeUtterance = null;
+    if (synth) {
+      synth.cancel();
+    }
+    highlightChunk(-1);
+    updateProgress(0, chunks.length);
+    updateButtons();
+    setStatus(statusMessage);
+  }
 
-            section {
-                padding: 18px;
-            }
-        }
-    </style>
-    <link rel="stylesheet" href="style.css" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="style.css"></noscript>
-</head>
-<body>
+  function speakChunk(currentRun) {
+    if (currentRun !== runId || !isPlaying) return;
 
-    <header>
-        <div class="container">
-            <h1>🌐 Website Lengkap Saya</h1>
-            <p>Belajar HTML & CSS dari Dasar sampai Lengkap</p>
-        </div>
-    </header>
+    if (currentIndex >= chunks.length) {
+      isPlaying = false;
+      activeUtterance = null;
+      highlightChunk(-1);
+      updateProgress(chunks.length, chunks.length);
+      updateButtons();
+      setStatus("Selesai membacakan naskah.");
+      return;
+    }
 
-    <nav aria-label="Navigasi utama">
-        <a href="#beranda">Beranda</a>
-        <a href="#tentang">Tentang</a>
-        <a href="#layanan">Layanan</a>
-        <a href="#galeri">Galeri</a>
-        <a href="#kontak">Kontak</a>
-    </nav>
+    const utterance = new SpeechSynthesisUtterance(chunks[currentIndex].text);
+    const voice = getSelectedVoice();
 
-    <main class="container">
-        <section id="beranda">
-            <h2>🏠 Selamat Datang</h2>
-            <p>Halo! <strong>Selamat datang</strong> di website pertama saya. Di sini saya belajar membuat halaman web dari nol.</p>
-            <p>Semangat belajar ya! <em>Setiap ahli, dulunya juga pemula</em>. Jangan pernah berhenti belajar. <mark>Masa depan ada di tangan kita</mark>.</p>
-            <button type="button" id="tombolSapa">Klik aku!</button>
-            <p id="pesan"></p>
-        </section>
-        <hr>
+    utterance.lang = "id-ID";
+    if (voice) {
+      utterance.voice = voice;
+    }
+    utterance.rate = parseFloat(rateSelect.value) || 1;
+    utterance.pitch = 1;
 
-        <section id="tentang">
-            <h2>👤 Tentang Website Ini</h2>
-            <div class="profil" style="text-align: center; margin: 24px 0;">
-                <img
-                    src="https://my.dolawork.site/p/HtGXhalvAtMslsmqHDVIM6gYgvb/profil.jpg"
-                    alt="Jhonheri CS"
-                    style="max-width: 280px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"
-                    onerror="this.onerror=null;this.src='assets/profil.svg';"
-                >
-                <p style="margin-top: 12px;">
-                    <strong>Jhonheri CS</strong><br>
-                    📍 Sukomoro, Kecamatan Talang Kelapa<br>
-                    Kabupaten Banyuasin, Sumatera Selatan
-                </p>
-            </div>
-        </section>
-        <hr>
+    utterance.onstart = () => {
+      if (currentRun !== runId) return;
+      highlightChunk(currentIndex);
+      updateProgress(currentIndex + 1, chunks.length);
+      setStatus(`Membacakan bagian ${currentIndex + 1} dari ${chunks.length}...`);
+    };
 
-        <section id="layanan">
-            <h2>🛠️ Layanan</h2>
-            <table>
-                <tr>
-                    <th>No</th><th>Keahlian</th><th>Status</th>
-                </tr>
-                <tr>
-                    <td>1</td><td>Struktur HTML Dasar</td><td>✅ Sudah dipelajari</td>
-                </tr>
-                <tr>
-                    <td>2</td><td>Format Teks & Paragraf</td><td>✅ Sudah dipelajari</td>
-                </tr>
-                <tr>
-                    <td>3</td><td>Daftar & Tabel</td><td>✅ Sudah ditambahkan</td>
-                </tr>
-                <tr>
-                    <td>4</td><td>CSS Tampilan</td><td>✅ Sudah ditambahkan</td>
-                </tr>
-                <tr>
-                    <td>5</td><td>Halaman Responsif</td><td>⏳ Akan datang</td>
-                </tr>
-            </table>
-        </section>
-        <hr>
+    utterance.onend = () => {
+      if (currentRun !== runId || !isPlaying) return;
+      currentIndex += 1;
+      speakChunk(currentRun);
+    };
 
-        <section id="galeri">
-            <h2>🖼️ Galeri</h2>
-            <div style="text-align: center; margin: 16px 0;">
-                <img
-                    src="https://my.dolawork.site/p/HtGXhalvAtMslsmqHDVIM6gYgvb/profil.jpg"
-                    alt="Foto Jhonheri CS"
-                    style="max-width: 250px; border-radius: 8px;"
-                    onerror="this.onerror=null;this.src='assets/profil.svg';"
-                >
-            </div>
-        </section>
-        <hr>
+    utterance.onerror = (event) => {
+      if (currentRun !== runId || !isPlaying) return;
+      if (event.error === "canceled" || event.error === "interrupted") return;
+      stopNarration(`Terjadi kesalahan saat memutar suara: ${event.error}`);
+    };
 
-        <section id="kontak">
-            <h2>📩 Hubungi Saya</h2>
-            <form onsubmit="kirimPesan(); return false;">
-                <label for="nama">Nama Lengkap:</label>
-                <input type="text" id="nama" name="nama" autocomplete="name" placeholder="Masukkan nama Anda..." required>
-                <label for="email">Email:</label>
-                <input type="email" id="email" name="email" autocomplete="email" placeholder="contoh@email.com" required>
-                <label for="pesanKamu">Pesan:</label>
-                <textarea id="pesanKamu" name="pesan" rows="5" placeholder="Tulis pesan Anda di sini..." required></textarea>
-                <button type="submit">Kirim Pesan</button>
-            </form>
-        </section>
-    </main>
+    activeUtterance = utterance;
+    synth.speak(utterance);
+  }
 
-    <footer>
-        <p>&copy; 2026 Website Lengkap Saya — Dibuat dengan ❤️ bersama Dola</p>
-    </footer>
+  function startNarration(startIndex = 0) {
+    if (!synth || !chunks.length) return;
 
-    <script src="script.js" defer></script>
-</body>
-</html>
+    runId += 1;
+    const currentRun = runId;
+    synth.cancel();
+
+    currentIndex = startIndex;
+    isPlaying = true;
+    updateButtons();
+
+    // Jeda singkat setelah cancel() agar browser mulai bicara dengan stabil
+    setTimeout(() => {
+      if (currentRun !== runId || !isPlaying) return;
+      speakChunk(currentRun);
+    }, 60);
+  }
+
+  async function loadNaskah() {
+    try {
+      const response = await fetch(NASKAH_URL, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const text = await response.text();
+      chunks = splitTextIntoChunks(text);
+
+      if (!chunks.length) {
+        previewEl.textContent = "File naskah-narasi.txt kosong.";
+        setStatus("File naskah-narasi.txt tidak berisi teks.", true);
+        updateButtons();
+        return;
+      }
+
+      renderPreview();
+      updateButtons();
+      setStatus("Naskah siap didengarkan.");
+    } catch (error) {
+      previewEl.textContent =
+        "Gagal memuat naskah-narasi.txt. Pastikan file berada di folder yang sama dan website dijalankan melalui server/hosting (bukan dibuka langsung dengan klik ganda file://).";
+      setStatus(`Gagal memuat ${NASKAH_URL} (${error.message}).`, true);
+      updateButtons();
+    }
+  }
+
+  // Event listeners
+  btnPlay.addEventListener("click", () => startNarration(0));
+  btnStop.addEventListener("click", () => stopNarration());
+
+  rateSelect.addEventListener("change", () => {
+    if (isPlaying) {
+      startNarration(currentIndex);
+    }
+  });
+
+  voiceSelect.addEventListener("change", () => {
+    if (isPlaying) {
+      startNarration(currentIndex);
+    }
+  });
+
+  window.addEventListener("beforeunload", () => {
+    if (synth) {
+      synth.cancel();
+    }
+  });
+
+  // Inisialisasi
+  if (!synth) {
+    setStatus(
+      "Browser Anda tidak mendukung Web Speech API. Gunakan Chrome, Edge, atau Safari versi terbaru.",
+      true
+    );
+    previewEl.textContent = "Fitur suara tidak tersedia di browser ini.";
+    return;
+  }
+
+  populateVoices();
+  if (typeof synth.onvoiceschanged !== "undefined") {
+    synth.onvoiceschanged = populateVoices;
+  }
+
+  loadNaskah();
+})();
