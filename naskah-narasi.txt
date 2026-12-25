@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dengarkan Narasi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <section class="narration-card" aria-labelledby="judul-narasi">
+      <header class="narration-header">
+        <h1 id="judul-narasi">Dengarkan Narasi</h1>
+        <p class="subtitle">Putar bacaan dari file <code>naskah-narasi.txt</code> dengan suara Bahasa Indonesia.</p>
+      </header>
+
+      <div class="controls">
+        <div class="button-group">
+          <button id="btn-play" class="btn btn-primary" type="button" disabled>
+            Dengarkan
+          </button>
+          <button id="btn-stop" class="btn btn-danger" type="button" disabled>
+            Hentikan
+          </button>
+        </div>
+
+        <div class="options-group">
+          <div class="control-group">
+            <label for="rate-select">Kecepatan Bicara</label>
+            <select id="rate-select">
+              <option value="0.75">0.75× (Lambat)</option>
+              <option value="0.9">0.9× (Agak Lambat)</option>
+              <option value="1" selected>1.0× (Normal)</option>
+              <option value="1.25">1.25× (Agak Cepat)</option>
+              <option value="1.5">1.5× (Cepat)</option>
+              <option value="2">2.0× (Sangat Cepat)</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="voice-select">Suara</label>
+            <select id="voice-select" disabled>
+              <option value="">Memuat daftar suara...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <p id="status" class="status-text" role="status" aria-live="polite">
+          Memuat naskah...
+        </p>
+        <div class="progress-track" aria-hidden="true">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="naskah-box">
+        <h2 class="naskah-title">Teks Narasi</h2>
+        <div id="naskah-preview" class="naskah-preview">
+          Sedang mengambil isi <code>naskah-narasi.txt</code>...
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
